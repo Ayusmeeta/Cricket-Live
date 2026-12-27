@@ -24,7 +24,6 @@ async function init() {
   app.locals.onBall = await require('./predictions')(app, db, () => recent, app.locals.requireUser());
   await require('./extras')(app, db, clients, () => recent, app.locals.requireUser);
 }
-}
 async function load() {
   const r = await db.query('select data from balls order by seq desc limit 5000');
   recent = r.rows.map(x => x.data).reverse();

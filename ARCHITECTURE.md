@@ -23,5 +23,5 @@ For Ask, the model only picks a statistic and code calculates it. Chat is posted
 - Plain HTML instead of React: faster to build.
 - Free hosting can sleep or restart.
 
-## Scaling to 100,000 fans
+## Scaling to 20,000 fans
 The single WebSocket server is the first limit. Add instances, a load balancer and Redis pub/sub.

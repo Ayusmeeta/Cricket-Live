@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krikbuzz Live</title>
+<style>
+  body{font-family:system-ui;max-width:480px;margin:auto;padding:16px;background:#0f172a;color:#f1f5f9}
+  #score{font-size:3rem;margin:8px 0}
+  li{padding:10px 0;border-bottom:1px solid #334155}
+  ul{list-style:none;padding:0}
+</style>
+</head>
+<body>
+<h1>Krikbuzz Live</h1>
+<p id="status" role="status">Loading match…</p>
+<section aria-label="Scoreboard">
+  <p id="score">–</p>
+  <p id="info">Waiting for the first ball</p>
+</section>
+<h2>Ball by ball</h2>
+<ul id="feed"></ul>
+<script>
+const $ = id => document.getElementById(id);
+let last = null;
+
+function show(b) {
+  if (b.seq <= last) return; // ignore duplicates
+  last = b.seq;
+  const s = b.score;
+  $('score').textContent = s.runs + '/' + s.wickets;
+  $('info').textContent = 'Innings ' + b.innings + ' · Overs ' + b.overs +
+    ' · Run rate ' + b.runRate + (s.target ? ' · Target ' + s.target : '');
+  const li = document.createElement('li');
+  const what = b.wicket ? 'WICKET' : (b.runs + b.extras) + ' run(s)' + (b.extraType ? ' (' + b.extraType + ')' : '');
+  li.textContent = b.over + '.' + b.ball + '  ' + b.bowler + ' to ' + b.batter + ': ' + what;
+  $('feed').prepend(li);
+  if ($('feed').children.length > 30) $('feed').lastChild.remove();
+}
+
+async function connect() {
+  try {
+    if (last === null) {
+      const d = await (await fetch('/api/latest')).json();
+      last = Math.max(0, d.seq - 12);
+    }
+    const scheme = location.protocol === 'https:' ? 'wss://' : 'ws://';
+    const ws = new WebSocket(scheme + location.host + '/ws?matchId=demo&since=' + last);
+    ws.onopen = () => $('status').textContent = '🟢 Live';
+    ws.onmessage = e => show(JSON.parse(e.data));
+    ws.onclose = () => { $('status').textContent = 'Disconnected. Reconnecting…'; setTimeout(connect, 2000); };
+  } catch {
+    $('status').textContent = 'Could not load. Retrying…';
+    setTimeout(connect, 2000);
+  }
+}
+connect();
+</script>
+</body>
+</html>

@@ -7,6 +7,8 @@ const db = new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectU
 db.on('error', console.error);
 const app = express();
 app.use(express.json());
+app.use(express.static('public'));
+app.get('/api/latest', (req, res) => res.json({ seq: recent.at(-1)?.seq || 0 }));
 const clients = new Set();
 let recent = []; // newest balls, oldest first
 

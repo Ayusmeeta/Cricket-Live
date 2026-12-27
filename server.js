@@ -22,6 +22,8 @@ async function init() {
   app.locals.requireUser = await require('./auth')(app, db);
   require('./ask')(app, () => recent, app.locals.requireUser());
   app.locals.onBall = await require('./predictions')(app, db, () => recent, app.locals.requireUser());
+  await require('./extras')(app, db, clients, () => recent, app.locals.requireUser);
+}
 }
 async function load() {
   const r = await db.query('select data from balls order by seq desc limit 5000');

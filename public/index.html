@@ -47,7 +47,7 @@ async function connect() {
     const scheme = location.protocol === 'https:' ? 'wss://' : 'ws://';
     const ws = new WebSocket(scheme + location.host + '/ws?matchId=demo&since=' + last);
     ws.onopen = () => $('status').textContent = '🟢 Live';
-    ws.onmessage = e => show(JSON.parse(e.data));
+    ws.onmessage = e => { const m = JSON.parse(e.data); if (m.type === 'ball') show(m); };
     ws.onclose = () => { $('status').textContent = 'Disconnected. Reconnecting…'; setTimeout(connect, 2000); };
   } catch {
     $('status').textContent = 'Could not load. Retrying…';

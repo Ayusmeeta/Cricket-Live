@@ -20,6 +20,7 @@ async function init() {
     insert into matches values('demo','Demo Match') on conflict do nothing;`);
   await load();
   app.locals.requireUser = await require('./auth')(app, db);
+  require('./ask')(app, () => recent, app.locals.requireUser());
 }
 async function load() {
   const r = await db.query('select data from balls order by seq desc limit 5000');

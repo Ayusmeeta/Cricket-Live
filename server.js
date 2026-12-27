@@ -21,6 +21,7 @@ async function init() {
   await load();
   app.locals.requireUser = await require('./auth')(app, db);
   require('./ask')(app, () => recent, app.locals.requireUser());
+  app.locals.onBall = await require('./predictions')(app, db, () => recent, app.locals.requireUser());
 }
 async function load() {
   const r = await db.query('select data from balls order by seq desc limit 5000');
@@ -62,6 +63,8 @@ async function tick() {
     const ball = nextBall();
     await db.query('insert into balls values($1,$2)', [ball.seq, ball]); // save first
     recent.push(ball);
+    app.locals.onBall?.(ball).catch(console.error);
+    if (ball.seq % 1000 === 0) db.query('delete from balls where seq < $1', [ball.seq - 100000]).catch(console.error);
     if (recent.length > 5000) recent.shift();
     const msg = JSON.stringify(ball);
     for (const ws of clients) if (ws.readyState === 1) ws.send(msg);
